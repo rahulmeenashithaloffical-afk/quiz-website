@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rk Study Quiz</title>
+
+<style>
+body {
+  margin:0;
+  font-family: sans-serif;
+  background: linear-gradient(135deg,#1e3c72,#2a5298);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  color:#fff;
+}
+
+.box {
+  width:95%;
+  max-width:420px;
+  background:#ffffff10;
+  backdrop-filter: blur(10px);
+  border-radius:20px;
+  padding:20px;
+  text-align:center;
+  box-shadow:0 10px 30px rgba(0,0,0,0.3);
+}
+
+h2 {margin-bottom:10px;}
+
+button {
+  width:100%;
+  padding:12px;
+  margin:8px 0;
+  border:2px solid #fff;
+  background:transparent;
+  color:#fff;
+  border-radius:10px;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+button:hover {
+  background:#fff;
+  color:#000;
+  transform:scale(1.05);
+}
+
+.option {
+  border:2px solid #fff;
+}
+
+.correct {background:green !important;}
+.wrong {background:red !important;}
+
+.progress {
+  height:8px;
+  background:#ffffff30;
+  border-radius:10px;
+  margin:10px 0;
+}
+
+.bar {
+  height:100%;
+  width:100%;
+  background:#00ffcc;
+  border-radius:10px;
+  transition:width 1s linear;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box" id="app"></div>
+
+<script>
+
+const quizData = {
+  gk: [
+    {q:"भारत की राजधानी क्या है?", o:["मुंबई","दिल्ली","जयपुर","भोपाल"], a:"दिल्ली"},
+    {q:"राजस्थान की राजधानी?", o:["उदयपुर","जयपुर","जोधपुर","कोटा"], a:"जयपुर"}
+  ],
+  math: [
+    {q:"5 × 6 = ?", o:["30","25","20","35"], a:"30"},
+    {q:"10 + 15 = ?", o:["20","25","30","15"], a:"25"}
+  ],
+  computer: [
+    {q:"CPU का full form?", o:["Central Processing Unit","Computer Unit","Control Unit","None"], a:"Central Processing Unit"},
+    {q:"HTML क्या है?", o:["Programming Language","Markup Language","App","Game"], a:"Markup Language"}
+  ]
+};
+
+let category, quiz, index=0, score=0, timer, time=10;
+
+function startScreen(){
+  app.innerHTML = `
+    <h2>Rk Study Quiz</h2>
+    <p>Select Category</p>
+    <button onclick="startQuiz('gk')">GK</button>
+    <button onclick="startQuiz('math')">Math</button>
+    <button onclick="startQuiz('computer')">Computer</button>
+  `;
+}
+
+function startQuiz(cat){
+  category = cat;
+  quiz = quizData[cat];
+  index = 0;
+  score = 0;
+  loadQ();
+}
+
+function loadQ(){
+  clearInterval(timer);
+  time = 10;
+
+  const q = quiz[index];
+
+  app.innerHTML = `
+    <h3>${q.q}</h3>
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <p>Time: <span id="time">${time}</span></p>
+    ${q.o.map(opt=>`<button class="option" onclick="selectAns(this,'${opt}')">${opt}</button>`).join("")}
+  `;
+
+  timer = setInterval(()=>{
+    time--;
+    document.getElementById("time").innerText = time;
+    document.getElementById("bar").style.width = time*10 + "%";
+
+    if(time<=0){
+      nextQ();
+    }
+  },1000);
+}
+
+function selectAns(btn,ans){
+  clearInterval(timer);
+
+  const correct = quiz[index].a;
+  document.querySelectorAll(".option").forEach(b=>{
+    if(b.innerText === correct){
+      b.classList.add("correct");
+    } else if(b === btn){
+      b.classList.add("wrong");
+    }
+    b.disabled = true;
+  });
+
+  if(ans === correct) score++;
+
+  setTimeout(nextQ,1000);
+}
+
+function nextQ(){
+  index++;
+  if(index < quiz.length){
+    loadQ();
+  } else {
+    result();
+  }
+}
+
+function result(){
+  let msg = score === quiz.length ? "🔥 Excellent!" :
+            score > 0 ? "👍 Good Job!" : "😅 Try Again!";
+
+  app.innerHTML = `
+    <h2>Result</h2>
+    <h3>${score}/${quiz.length}</h3>
+    <p>${msg}</p>
+    <button onclick="startScreen()">Home</button>
+    <button onclick="startQuiz(category)">Retry</button>
+  `;
+}
+
+startScreen();
+
+</script>
+
+</body>
+</html>
